@@ -1,0 +1,57 @@
+/*
+ * Copyright (c) 2026 Calixto Systems Pvt Ltd.
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+
+ / {
+
+    aliases {
+        uart-test = &lpuart8;
+    };
+
+	chosen {
+		zephyr,console = &lpuart10;
+		zephyr,shell-uart = &lpuart10;
+	};
+
+};
+
+&pinctrl{
+
+	pinmux_lpuart10: pinmux_lpuart10 {
+		group0 {
+			pinmux = <&iomuxc_gpio_ad_15_lpuart10_tx>,
+				<&iomuxc_gpio_ad_16_lpuart10_rx>;
+			drive-strength = "high";
+			bias-pull-up;
+			slew-rate = "fast";
+		};
+	};
+
+	pinmux_lpuart8: pinmux_lpuart8 {
+		group0 {
+			pinmux = <&iomuxc_gpio_ad_03_lpuart8_rx>,
+				<&iomuxc_gpio_ad_02_lpuart8_tx>;
+			drive-strength = "high";
+			bias-pull-down;
+			slew-rate = "fast";
+		};
+	};
+
+};
+
+&lpuart10 {
+    status = "okay";
+	pinctrl-0 = <&pinmux_lpuart10>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+};
+
+&lpuart8 {
+    status = "okay";
+	pinctrl-0 = <&pinmux_lpuart8>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+};
