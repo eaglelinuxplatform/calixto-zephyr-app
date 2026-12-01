@@ -1,0 +1,66 @@
+/*
+ * Copyright (c) 2026 Calixto Systems Pvt Ltd
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+
+ / {
+
+	chosen {
+		zephyr,console = &lpuart10;
+		zephyr,shell-uart = &lpuart10;
+	};
+
+};
+
+&pinctrl{
+
+	pinmux_lpuart10: pinmux_lpuart10 {
+		group0 {
+			pinmux = <&iomuxc_gpio_ad_15_lpuart10_tx>,
+				<&iomuxc_gpio_ad_16_lpuart10_rx>;
+			drive-strength = "high";
+			bias-pull-up;
+			slew-rate = "fast";
+		};
+	};
+
+	pinmux_lpuart2: pinmux_lpuart2 {
+		group0 {
+			pinmux = <&iomuxc_gpio_disp_b2_10_lpuart2_tx>,
+				<&iomuxc_gpio_disp_b2_11_lpuart2_rx>;
+			drive-strength = "high";
+			slew-rate = "fast";
+		};
+	};
+
+	pinmux_rs485_gpio: pinmux_rs485_gpio {
+		group0 {
+			pinmux = <&iomuxc_gpio_sd_b2_04_gpio10_io13>;
+			drive-strength = "high";
+			bias-pull-down;
+		};
+	};
+
+};
+
+&lpuart10 {
+    status = "okay";
+	pinctrl-0 = <&pinmux_lpuart10>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+};
+
+&lpuart2{
+	status = "okay";
+	pinctrl-0 = <&pinmux_lpuart2>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+    rs485_calixto_0: rs485_calixto {
+        compatible = "calixto,rs-485";
+        status = "okay";
+        rs-485-gpio = <&gpio10 13 GPIO_ACTIVE_HIGH>;
+    };
+};
+
