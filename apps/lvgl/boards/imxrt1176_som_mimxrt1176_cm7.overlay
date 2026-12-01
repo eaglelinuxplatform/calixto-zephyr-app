@@ -1,0 +1,122 @@
+/*
+ * Copyright (c) 2026 Calixto Systems Pvt Ltd
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/display/panel.h>
+#include <zephyr/dt-bindings/mipi_dsi/mipi_dsi.h>
+
+/ {
+	aliases {
+		mipi-dsi = &mipi_dsi;
+	};
+    chosen {
+        zephyr,console    = &lpuart10;
+        zephyr,shell-uart = &lpuart10;
+        zephyr,display    = &lcdif;
+    };
+};
+
+&pinctrl {
+    pinmux_lpuart10: pinmux_lpuart10 {
+        group0 {
+            pinmux = <&iomuxc_gpio_ad_15_lpuart10_tx>,
+                     <&iomuxc_gpio_ad_16_lpuart10_rx>;
+            drive-strength = "high";
+            bias-pull-up;
+            slew-rate = "fast";
+        };
+    };
+
+    pinmux_lpi2c4: pinmux_lpi2c4 {
+        group0 {
+            pinmux = <&iomuxc_gpio_ad_24_lpi2c4_scl>,
+                     <&iomuxc_gpio_ad_25_lpi2c4_sda>;
+            drive-strength = "high";
+            bias-pull-up;
+            slew-rate = "fast";
+            input-enable;
+        };
+    };
+
+
+    pinmux_lcdif: pinmux_lcdif {
+        group0 {
+            pinmux = <&iomuxc_gpio_sd_b1_04_gpio10_io07>;
+            drive-strength = "high";
+            bias-pull-down;
+        };
+    };
+};
+
+&lpuart10 {
+    status = "okay";
+    pinctrl-0 = <&pinmux_lpuart10>;
+    pinctrl-names = "default";
+    current-speed = <115200>;
+};
+
+zephyr_lcdif: &lcdif {
+    status = "okay";
+    width  = <480>;
+    height = <800>;
+
+    pinctrl-0     = <&pinmux_lcdif>;
+    pinctrl-names = "default";
+
+    display-timings {
+        compatible = "zephyr,panel-timing";
+
+        clock-frequency = <30000000>;
+        hsync-len       = <10>;
+        hfront-porch    = <40>;
+        hback-porch     = <40>;
+        vsync-len       = <3>;
+        vfront-porch    = <3>;
+        vback-porch     = <160>;
+        hsync-active    = <1>;
+        vsync-active    = <1>;
+        de-active       = <1>;
+        pixelclk-active = <0>;
+    };
+
+    pixel-format   = <PANEL_PIXEL_FORMAT_BGR_565>;
+    data-bus-width = "24-bit";
+    backlight-gpios = <&gpio10 7 GPIO_ACTIVE_HIGH>;
+};
+
+zephyr_mipi_dsi: &mipi_dsi {
+    status = "okay";
+    dphy-ref-frequency = <24000000>;
+    phy-clock        = <792000000>;
+    nxp,lcdif        = <&lcdif>;
+    dpi-color-coding = "24-bit";
+    dpi-pixel-packet = "24-bit";
+    dpi-video-mode   = "burst";
+    dpi-bllp-mode    = "low-power";
+    autoinsert-eotp;
+};
+
+nxp_mipi_i2c: &lpi2c4 {
+    status = "okay";
+    pinctrl-0 = <&pinmux_lpi2c4>;
+    pinctrl-names = "default";
+    #address-cells = <1>;
+    #size-cells = <0>;
+    clock-frequency = <400000>;
+
+    waveshare_bridge: waveshare-dsi2dpi@45 {
+        compatible   = "waveshare,dsi2dpi";
+        reg          = <0x45>;
+        mipi-dsi     = <&mipi_dsi>;
+        data-lanes   = <2>;
+        pixel-format = <MIPI_DSI_PIXFMT_RGB888>;
+        status       = "okay";
+    };
+
+};
+
+&pxp {
+    status = "okay";
+};
