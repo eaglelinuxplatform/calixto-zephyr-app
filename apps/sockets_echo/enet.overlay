@@ -1,0 +1,36 @@
+/*
+ * Copyright (c) 2026 Calixto Systems Pvt Ltd
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+&enet {
+	status = "okay";
+};
+
+&enet_mac {
+	status = "okay";
+	pinctrl-0 = <&pinmux_enet0>;
+	pinctrl-names = "default";
+	phy-handle = <&dp83822>;
+	phy-connection-type = "rmii";
+	zephyr,random-mac-address;
+};
+
+&enet_mdio {
+	status = "okay";
+	pinctrl-0 = <&pinmux_enet0_mdio>;
+	pinctrl-names = "default";
+	dp83822: phy@0 {
+		compatible = "ti,dp83822";
+		reg = <0>;
+		status = "okay";
+		ti,rmii-mode = "slave";
+	};
+};
+
+&enet_ptp_clock {
+	status = "okay";
+	pinctrl-0 = <&pinmux_enet0_ptp>;
+	pinctrl-names = "default";
+};
