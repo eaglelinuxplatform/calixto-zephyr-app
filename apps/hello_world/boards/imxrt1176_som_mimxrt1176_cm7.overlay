@@ -7,22 +7,10 @@
 
  / {
 
-	aliases {
-        led0 = &green_led1;
-    };
-
 	chosen {
 		zephyr,console = &lpuart10;
 		zephyr,shell-uart = &lpuart10;
 	};
-
-	leds {
-        compatible = "gpio-leds";
-        green_led1: led-1 {
-            gpios = <&gpio10 26 GPIO_ACTIVE_LOW>;
-            label = "Status LED-1";
-        };
-    };
 
 };
 
