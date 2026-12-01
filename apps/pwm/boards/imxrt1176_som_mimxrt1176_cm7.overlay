@@ -1,0 +1,67 @@
+/*
+ * Copyright (c) 2026 Calixto Systems Pvt Ltd
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+ #include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+    chosen {
+        zephyr,console = &lpuart10;
+        zephyr,shell-uart = &lpuart10;
+    };
+
+    aliases {
+        pwm-test = &pwm_test;
+    };
+
+	/*
+	 * To use this sample:
+	 * - Connect FlexPWM1 pwm2 CH0 signal to LED (J9 pin 19)
+	 */
+
+    pwm_test: pwm_test {
+        compatible = "pwm-leds";
+
+        pwm_test_led: pwm_test_led {
+            pwms = <&flexpwm1_pwm2 0
+                    PWM_MSEC(1)
+                    PWM_POLARITY_NORMAL>;
+        };
+    };
+};
+
+&pinctrl {
+    pinmux_lpuart10: pinmux_lpuart10 {
+        group0 {
+            pinmux = <&iomuxc_gpio_ad_15_lpuart10_tx>,
+                     <&iomuxc_gpio_ad_16_lpuart10_rx>;
+            drive-strength = "high";
+            bias-pull-up;
+            slew-rate = "fast";
+        };
+    };
+
+    pinmux_pwm12a: pinmux_pwm12a {
+        group0 {
+            pinmux = <&iomuxc_gpio_ad_04_flexpwm1_pwm2_a>;
+            drive-strength = "high";
+            bias-pull-down;
+            slew-rate = "fast";
+        };
+    };
+};
+
+&lpuart10 {
+    status = "okay";
+    pinctrl-0 = <&pinmux_lpuart10>;
+    pinctrl-names = "default";
+    current-speed = <115200>;
+};
+
+&flexpwm1_pwm2 {
+    status = "okay";
+    pinctrl-0 = <&pinmux_pwm12a>;
+    pinctrl-names = "default";
+};
