@@ -1,0 +1,100 @@
+/*
+ * Copyright 2026 Calixto Systems Pvt Ltd
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	aliases {
+		codec0 = &tlv320aic3106;
+	};
+
+	chosen {
+		zephyr,console = &lpuart10;
+		zephyr,shell-uart = &lpuart10;
+		zephyr,sram = &ocram2;
+	};
+};
+
+&pinctrl {
+	pinmux_lpuart10: pinmux_lpuart10 {
+		group0 {
+			pinmux = <&iomuxc_gpio_ad_15_lpuart10_tx>,
+				 <&iomuxc_gpio_ad_16_lpuart10_rx>;
+			drive-strength = "high";
+			bias-pull-up;
+			slew-rate = "fast";
+		};
+	};
+
+	pinmux_lpi2c6: pinmux_lpi2c6 {
+		group0 {
+			pinmux = <&iomuxc_lpsr_gpio_lpsr_06_lpi2c6_sda>,
+				 <&iomuxc_lpsr_gpio_lpsr_07_lpi2c6_scl>;
+			drive-strength = "high";
+			slew-rate = "fast";
+			drive-open-drain;
+			bias-pull-up;
+			input-enable;
+		};
+	};
+
+	pinmux_sai1: pinmux_sai1 {
+		group0 {
+			pinmux = <&iomuxc_gpio_ad_17_sai1_mclk>,
+				 <&iomuxc_gpio_ad_20_sai1_rx_data00>,
+				 <&iomuxc_gpio_ad_21_sai1_tx_data00>,
+				 <&iomuxc_gpio_ad_22_sai1_tx_bclk>,
+				 <&iomuxc_gpio_ad_23_sai1_tx_sync>;
+			drive-strength = "high";
+			slew-rate = "fast";
+			input-enable;
+		};
+	};
+
+};
+
+&lpuart10 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_lpuart10>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+};
+
+&lpi2c6 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_lpi2c6>;
+	pinctrl-names = "default";
+	clock-frequency = <I2C_BITRATE_STANDARD>;
+
+	tlv320aic3106: tlv320aic3106@18 {
+		compatible = "ti,tlv320aic3106";
+		reg = <0x18>;
+
+		reset-gpios = <&gpio9 25 GPIO_ACTIVE_LOW>;
+		ti,output-select = "lineout";
+		ti,input-select = "mic3";
+		ti,micbias = <2>;
+		status = "okay";
+	};
+};
+
+&sai1 {
+	status = "okay";
+	pinctrl-0 = <&pinmux_sai1>;
+	pinctrl-names = "default";
+    nxp,rx-sync-mode;
+
+	/* Audio PLL = 24 MHz * (32 + 768/1000) / 2 = 393.216 MHz
+	 * SAI1 root  = 393.216 MHz / 32           = 12.288 MHz (768 * 16 kHz) */
+	pll-clocks = <&anatop 0 0 0>,
+		     <&anatop 0 0 32>,
+		     <&anatop 0 0 1>,
+		     <&anatop 0 0 768>,
+		     <&anatop 0 0 1000>;
+	podf = <32>;
+};
+
+&edma0 {
+	status = "okay";
+};
