@@ -1,0 +1,51 @@
+/*
+ * Copyright (c) 2026 Calixto Systems Pvt Ltd
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/ {
+	aliases {
+		counter0 = &snvs_rtc;
+	};
+
+	chosen {
+		zephyr,console = &lpuart10;
+		zephyr,shell-uart = &lpuart10;
+	};
+
+	soc {
+		snvs: snvs@40c90000 {
+			reg = <0x40c90000 0x4000>;
+			status = "okay";
+
+			snvs_rtc: snvs-rtc {
+				compatible = "nxp,imx-snvs-rtc";
+				interrupts = <66 0>;
+				clock-frequency = <32768>;
+				status = "okay";
+			};
+		};
+	};
+};
+
+&pinctrl{
+
+	pinmux_lpuart10: pinmux_lpuart10 {
+		group0 {
+			pinmux = <&iomuxc_gpio_ad_15_lpuart10_tx>,
+				<&iomuxc_gpio_ad_16_lpuart10_rx>;
+			drive-strength = "high";
+			bias-pull-up;
+			slew-rate = "fast";
+		};
+	};
+
+};
+
+&lpuart10 {
+    status = "okay";
+	pinctrl-0 = <&pinmux_lpuart10>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+};
