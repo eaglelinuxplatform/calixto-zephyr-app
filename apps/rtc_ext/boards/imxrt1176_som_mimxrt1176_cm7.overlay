@@ -1,0 +1,61 @@
+/*
+ * Copyright (c) 2026 Calixto Systems Pvt Ltd
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+ / {
+
+	chosen {
+		zephyr,console = &lpuart10;
+		zephyr,shell-uart = &lpuart10;
+        zephyr,rtc = &pcf8563;
+	};
+
+};
+
+&pinctrl{
+
+	pinmux_lpuart10: pinmux_lpuart10 {
+		group0 {
+			pinmux = <&iomuxc_gpio_ad_15_lpuart10_tx>,
+				<&iomuxc_gpio_ad_16_lpuart10_rx>;
+			drive-strength = "high";
+			bias-pull-up;
+			slew-rate = "fast";
+		};
+	};
+
+	pinmux_lpi2c5: pinmux_lpi2c5 {
+		group0 {
+			pinmux = <&iomuxc_lpsr_gpio_lpsr_09_lpi2c5_scl>,
+				<&iomuxc_lpsr_gpio_lpsr_08_lpi2c5_sda>;
+			drive-strength = "high";
+			bias-pull-up;
+			input-enable;
+			slew-rate = "fast";
+		};
+	};
+
+};
+
+&lpuart10 {
+    status = "okay";
+	pinctrl-0 = <&pinmux_lpuart10>;
+	pinctrl-names = "default";
+	current-speed = <115200>;
+};
+
+
+&lpi2c5 {
+    status = "okay";
+    pinctrl-0 = <&pinmux_lpi2c5>;
+    pinctrl-names = "default";
+    clock-frequency = <I2C_BITRATE_FAST>; /* 400 kHz */
+
+    pcf8563: rtc@51 {
+        compatible = "nxp,pcf8563";
+        reg = <0x51>;
+        status = "okay";
+    };
+};
